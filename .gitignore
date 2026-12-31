@@ -1,0 +1,37 @@
+node_modules/
+dist/
+.check/
+
+# Local settings and credentials
+.env*
+*.env
+*.local
+.npmrc
+.netrc
+.aws/
+.ssh/
+.vercel/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+*service-account*.json
+*firebase-adminsdk*.json
+secrets*
+*.log
+*.sqlite*
+*.sql
+
+# Client intake and private working files
+private/
+client-files/
+*.docx
+*.xlsx
+*.zip
+.DS_Store
+Thumbs.db
