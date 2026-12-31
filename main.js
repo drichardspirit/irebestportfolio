@@ -47,7 +47,13 @@ $('#toggle').onclick=()=>menu(true)
 $('#menu').onclick=()=>menu(false)
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)})
 document.body.classList.toggle('dark',localStorage.theme==='dark')
-$('#theme').onclick=()=>localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'
+let themeTimer
+$('#theme').onclick=()=>{
+ document.body.classList.add('theme-changing')
+ localStorage.theme=document.body.classList.toggle('dark')?'dark':'light'
+ clearTimeout(themeTimer)
+ themeTimer=setTimeout(()=>document.body.classList.remove('theme-changing'),320)
+}
 function track(){
  $('header').classList.toggle('raised',scrollY>50)
  $('#top').classList.toggle('show',scrollY>500)
@@ -94,6 +100,47 @@ function carousel(selector){
 }
 carousel('#portfolio')
 carousel('#testimonial')
+initMotion()
+
+function initMotion(){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ if(reduced.matches || !('IntersectionObserver' in window)) return
+
+ // Keep the page visible by default. Only animate elements as they enter.
+ const observer=new IntersectionObserver(entries=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting) continue
+   observer.unobserve(target)
+   if(reduced.matches) continue
+   if(target.matches('.stats')) countUp(target)
+   else target.classList.add('entered')
+  }
+ })
+ all('main section:not(#home) > h2, #about .two, .skill, .tabs, .timeline, .cards article, .slider, .banner, .reviews, .reach, .stats, .bar div')
+  .forEach(el=>observer.observe(el))
+ all('.intro > *, .cards article').forEach(el=>{
+  const index=[...el.parentElement.children].indexOf(el)
+  el.style.setProperty('--delay',index*65+'ms')
+ })
+
+ function countUp(stats){
+  const numbers=[...stats.querySelectorAll('strong')].map(el=>{
+   const label=el.textContent
+   return {el,label,digits:label.match(/^\d+/)?.[0]}
+  }).filter(item=>item.digits)
+  const start=performance.now()
+  function tick(now){
+   const t=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/1400))
+   for(const {el,label,digits} of numbers){
+    const value=Math.floor(Number(digits)*(1-(1-t)**3))
+    const text=t===1?label:String(value).padStart(digits.length,'0')+label.slice(digits.length)
+    if(el.textContent!==text) el.textContent=text
+   }
+   if(t<1) requestAnimationFrame(tick)
+  }
+  tick(start)
+ }
+}
 $('form').onsubmit=e=>{
  e.preventDefault()
  const f=Object.fromEntries(new FormData(e.target))
